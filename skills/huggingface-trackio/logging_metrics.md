@@ -15,7 +15,7 @@ uv pip install trackio
 pip install "trackio[mcp]"
 ```
 
-To install this skill (and the `/logbook` command) for a coding agent, run `trackio skills add --claude` (or `--codex`, `--cursor`, `--opencode`, `--pi`; add `--global` for a user-level install, `--force` to update). `--claude` also adds a `TodoWrite` hook to `.claude/settings.json` that adds each todo as a logbook page (with its status) when a logbook exists; pass `--no-hook` to skip it.
+You are reading this skill, so you don't need to install it. It also reaches agents through Hugging Face's skills (`huggingface-trackio`, also served at huggingface.co/mcp) and through Trackio's MCP server, so installing it again adds a duplicate copy. To set it up for another coding agent, or to get the `/logbook` command, run `trackio skills add --claude` (or `--codex`, `--cursor`, `--opencode`, `--pi`; add `--global` for a user-level install, `--force` to update). `--claude` also adds a `TodoWrite` hook to `.claude/settings.json` that adds each todo as a logbook page (with its status) when a logbook exists; pass `--no-hook` to skip it.
 
 ## Core API
 
@@ -116,6 +116,13 @@ trackio.init(
 ```
 
 ⚠️ **For remote training** (cloud GPUs, HF Jobs, etc.): Always use `space_id` since local storage is lost when the instance terminates. If the metrics should not be public, also pass `private=True` — an auto-created Space is public by default (unless your org's default is private); the flag is ignored if the Space already exists.
+
+### On Hugging Face Jobs (and other ephemeral machines)
+
+- **Pass your token as a Job secret**: `hf jobs uv run --secrets HF_TOKEN train.py` (or `secrets={"HF_TOKEN": "$HF_TOKEN"}` with the Python or MCP Jobs API). Without a token, a short `space_id` raises `LocalTokenNotFoundError`. A full `username/space` only warns `could not prepare Space ... local fallback mode`, and the metrics are lost when the container exits.
+- **A Space that is still building is fine**: logs that can't reach the Space go to its Bucket inbox (`<space_id>-bucket` by default) and are imported once it is running.
+- **Flush before exit**: call `trackio.finish()` at the end of the script, and set `TRACKIO_HANDLE_SIGTERM=1` if the Job may be cancelled or time out, so the last batch is saved.
+- **Provenance**: each run records the Job ID in `_Job`, and `trackio verify` compares the code the Job ran against your local files.
 
 `space_id` can also come from the `TRACKIO_SPACE_ID` environment variable. Spaces deployed by Trackio also serve an MCP server at `https://<space-subdomain>.hf.space/mcp/` (see [retrieving_metrics.md](retrieving_metrics.md#mcp-server)).
 

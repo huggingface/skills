@@ -96,7 +96,7 @@
       "name": "huggingface-trackio",
       "source": "./skills/huggingface-trackio",
       "skills": "./",
-      "description": "Track, query, and share ML training experiments and agent traces with Trackio."
+      "description": "Track, visualize, query, and share ML training experiments and agent traces with Trackio."
     },
     {
       "name": "huggingface-vision-trainer",
