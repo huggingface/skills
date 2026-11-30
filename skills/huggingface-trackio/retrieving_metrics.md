@@ -92,7 +92,7 @@ trackio get report --project <name> --run <name> --report <key> --json  # Markdo
 trackio get artifact --project <name> --name my-model --version best --json  # Manifest, aliases, metadata
 ```
 
-Prefer `--step` / `--around` over `--at-time`: the time window compares stored ISO timestamps against SQLite `datetime()` output and can come back empty even when rows exist. Alerts carry `step`, so use that.
+Alerts carry `step`, so look around one with `--around <step>`. Use `--at-time` for wall-clock questions; if it comes back empty for a window you know has rows, the installed trackio predates the `--at-time` fix, so fall back to `--around`.
 
 `--run` takes a run name. Runs are identified internally by `run_id`; if two runs share a name (re-using a name without `resume`), the CLI picks the most recently created one. Use `trackio query` with `run_id` to tell them apart.
 
@@ -419,7 +419,7 @@ Client config:
 | `rename_run` | `project`, `old_name`, `new_name`, token | — |
 | `trigger_sync` | token | — |
 
-Argument names differ from CLI flags (`metric_name`, `around_step`), and `around_step` / `at_time` filter only when `window` is also passed (the CLI defaults `--window` to 10). As with the CLI, prefer `step` / `around_step` over `at_time`.
+Argument names differ from CLI flags (`metric_name`, `around_step`), and `around_step` / `at_time` filter only when `window` is also passed (the CLI defaults `--window` to 10). As with the CLI, `around_step` is the direct way to look around an alert's `step`.
 
 **Mutation tools** (`delete_run`, `rename_run`, `trigger_sync`) need a token; read tools never do:
 
