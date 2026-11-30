@@ -8,15 +8,22 @@ on:
       - 'apps/evals-leaderboard/**'
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   sync:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
       - name: Install huggingface_hub
-        run: curl -LsSf https://hf.co/cli/install.sh | bash
+        run: |
+          curl -LsSf https://hf.co/cli/install.sh -o install.sh
+          echo "b4e4c443bb1321e55c06f5e0f6d5da9282e8bbca303e7fed7e7e85f39d81b8c8  install.sh" | sha256sum -c -
+          bash install.sh
 
       - name: Upload evals leaderboard to HF Space
         env:

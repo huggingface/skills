@@ -1,0 +1,32 @@
+[
+  {
+    "query": "dataset viewer SQL query",
+    "expectedSkill": "huggingface-datasets",
+    "note": "SKILL.md content; Dataset Viewer / SQL workflow"
+  },
+  {
+    "query": "mine hard negatives sentence transformers",
+    "expectedSkill": "train-sentence-transformers",
+    "note": "Supporting script/reference coverage"
+  },
+  {
+    "query": "TRL GRPO reward function vLLM",
+    "expectedSkill": "trl-training",
+    "note": "SKILL.md content for LLM post-training"
+  },
+  {
+    "query": "transformers js cache configuration",
+    "expectedSkill": "transformers-js",
+    "note": "Supporting references coverage"
+  },
+  {
+    "query": "custom gradio html component",
+    "expectedSkill": "huggingface-gradio",
+    "note": "SKILL.md plus examples coverage"
+  },
+  {
+    "query": "read hugging face paper page markdown",
+    "expectedSkill": "huggingface-papers",
+    "note": "Skill-level discovery"
+  }
+]
