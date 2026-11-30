@@ -12,7 +12,7 @@ Design goals:
 - Keep OpenCode configuration in sync with other agent formats.
 - Reuse .claude-plugin/plugin.json as primary metadata source.
 - Discover skills from skills/*/SKILL.md.
-- Include AGENTS context from agents/AGENTS.md.
+- Include AGENTS context from agentsmd/AGENTS.md.
 - Align MCP server settings with .mcp.json / gemini-extension.json.
 """
 
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLAUDE_PLUGIN_MANIFEST = ROOT / ".claude-plugin" / "plugin.json"
 GEMINI_EXTENSION = ROOT / "gemini-extension.json"
 MCP_CONFIG = ROOT / ".mcp.json"
-AGENTS_CONTEXT = ROOT / "agents" / "AGENTS.md"
+AGENTS_CONTEXT = ROOT / "agentsmd" / "AGENTS.md"
 OPENCODE_CONFIG = ROOT / "opencode.json"
 
 DEFAULT_MCP_SERVER_NAME = "huggingface-skills"
@@ -116,7 +116,7 @@ def build_opencode_config() -> dict:
             ]
         },
         "context": {
-            "agentsFile": "agents/AGENTS.md" if AGENTS_CONTEXT.exists() else None
+            "agentsFile": "agentsmd/AGENTS.md" if AGENTS_CONTEXT.exists() else None
         },
         "mcpServers": {
             DEFAULT_MCP_SERVER_NAME: {

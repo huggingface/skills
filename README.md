@@ -91,7 +91,7 @@ The configuration is auto-generated from the skills/ directory and includes:
 
 - Skill discovery configuration (`skills/` directory, Agent Skills format)
 - All skill entries with names, descriptions, and paths
-- AGENTS context file reference (`agents/AGENTS.md`)
+- AGENTS context file reference (`agentsmd/AGENTS.md`)
 - MCP server settings aligned with other agent configurations
 
 **For users:**
