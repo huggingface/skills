@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Full Hugging Face Skills manifest for hf skills, MCP, and discovery. Client plugin marketplaces use curated manifests.",
-    "version": "1.0.41"
+    "version": "1.0.42"
   },
   "plugins": [
     {
@@ -55,12 +55,6 @@
       "source": "./skills/hf-mem",
       "skills": "./",
       "description": "Estimate the GPU memory needed to run a Hugging Face model (weights, KV cache and inference overhead) and whether it fits on given GPUs, without downloading it."
-    },
-    {
-      "name": "huggingface-best",
-      "source": "./skills/huggingface-best",
-      "skills": "./",
-      "description": "Use when the user asks about finding the best, top, or recommended model for a task, wants to know what AI model to use, or wants to compare models by benchmark scores."
     },
     {
       "name": "huggingface-datasets",
