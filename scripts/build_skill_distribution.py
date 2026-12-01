@@ -42,6 +42,11 @@ IGNORE_DIRS = {"node_modules"}
 IGNORE_FILES = {".DS_Store"}
 SOURCE_REPO = "huggingface/skills"
 ARCHIVE_MEDIA_TYPE = "application/gzip"
+SKILL_MD_MEDIA_TYPE = "application/agent-skills+md"
+SKILL_ARCHIVE_MEDIA_TYPE = "application/agent-skills+gzip"
+DEFAULT_CATALOG_BASE_URL = "https://huggingface.co/buckets/huggingface/skills/resolve/distribution/latest"
+ARD_CONTEXT_URL = "https://agenticresourcediscovery.org/context/v1"
+HOST_DID = "did:web:huggingface.co"
 
 
 @dataclass(frozen=True)
@@ -236,21 +241,49 @@ def write_skill_files(skill: Skill, out_dir: Path, uri_prefix: str) -> dict[str,
 	}
 
 
-def build_distribution(skills_dir: Path, out_dir: Path, uri_prefix: str) -> None:
+def build_representative_queries(skill: Skill) -> list[str]:
+	human_name = skill.name.replace("-", " ")
+	first_sentence = skill.description.split(". ")[0].strip().rstrip(".")
+	queries = [f"Use the {skill.name} skill"]
+	if first_sentence and len(first_sentence) <= 140:
+		queries.append(first_sentence)
+	else:
+		queries.append(f"Help with {human_name}")
+	return queries
+
+
+def resolve_catalog_base_url(uri_prefix: str, catalog_base_url: str | None) -> str:
+	if catalog_base_url:
+		return catalog_base_url
+	if uri_prefix.startswith(("http://", "https://")):
+		return uri_prefix
+	return DEFAULT_CATALOG_BASE_URL
+
+
+def build_distribution(
+	skills_dir: Path,
+	out_dir: Path,
+	uri_prefix: str,
+	catalog_base_url: str | None = None,
+) -> None:
 	if out_dir.exists():
 		shutil.rmtree(out_dir)
 	out_dir.mkdir(parents=True)
 
 	skills = load_skills(skills_dir)
+	generated_at = utc_now()
+	effective_catalog_base = resolve_catalog_base_url(uri_prefix, catalog_base_url)
 	index_entries: list[dict[str, Any]] = []
 	skill_entries: list[dict[str, Any]] = []
 	catalog_entries: list[dict[str, Any]] = []
+	ard_entries: list[dict[str, Any]] = []
 
 	for skill in skills:
 		skill_entries.append(write_skill_files(skill, out_dir, uri_prefix))
 		if len(skill.files) == 1 and skill.files[0].name == "SKILL.md":
 			skill_md_path = write_skill_md(skill, out_dir)
-			skill_md_url = uri_join(uri_prefix, f"{skill.name}/SKILL.md")
+			rel_artifact = f"{skill.name}/SKILL.md"
+			skill_md_url = uri_join(uri_prefix, rel_artifact)
 			skill_md_digest = f"sha256:{sha256_hex(skill_md_path)}"
 
 			index_entries.append(
@@ -260,13 +293,14 @@ def build_distribution(skills_dir: Path, out_dir: Path, uri_prefix: str) -> None
 					"frontmatter": skill.frontmatter,
 				}
 			)
-			catalog_url = skill_md_url
-			catalog_media_type = "text/markdown"
+			catalog_url = uri_join(effective_catalog_base, rel_artifact)
+			catalog_media_type = SKILL_MD_MEDIA_TYPE
 			catalog_digest = skill_md_digest
 			catalog_path = f"skills/{skill.name}/SKILL.md"
 		else:
 			archive_path = write_archive(skill, out_dir)
-			archive_url = uri_join(uri_prefix, f"{skill.name}.tar.gz")
+			rel_artifact = f"{skill.name}.tar.gz"
+			archive_url = uri_join(uri_prefix, rel_artifact)
 			archive_digest = f"sha256:{sha256_hex(archive_path)}"
 
 			index_entries.append(
@@ -281,28 +315,34 @@ def build_distribution(skills_dir: Path, out_dir: Path, uri_prefix: str) -> None
 					],
 				}
 			)
-			catalog_url = archive_url
-			catalog_media_type = ARCHIVE_MEDIA_TYPE
+			catalog_url = uri_join(effective_catalog_base, rel_artifact)
+			catalog_media_type = SKILL_ARCHIVE_MEDIA_TYPE
 			catalog_digest = archive_digest
 			catalog_path = f"skills/{skill.name}.tar.gz"
 
-		catalog_entries.append(
+		base_entry: dict[str, Any] = {
+			"identifier": f"urn:air:huggingface.co:skills/{skill.name}:skill",
+			"displayName": skill.name,
+			"type": catalog_media_type,
+			"url": catalog_url,
+			"digest": catalog_digest,
+			"description": skill.description,
+			"tags": ["huggingface", "skill"],
+			"capabilities": [skill.name],
+			"updatedAt": generated_at,
+			"metadata": {
+				"source": SOURCE_REPO,
+				"path": catalog_path,
+			},
+		}
+		catalog_entries.append(dict(base_entry))
+		ard_entries.append(
 			{
-				"identifier": f"urn:huggingface:skill:{skill.name}",
-				"displayName": skill.name,
-				"mediaType": catalog_media_type,
-				"url": catalog_url,
-				"description": skill.description,
-				"tags": ["huggingface", "skill"],
-				"metadata": {
-					"digest": catalog_digest,
-					"source": SOURCE_REPO,
-					"path": catalog_path,
-				},
+				**base_entry,
+				"representativeQueries": build_representative_queries(skill),
 			}
 		)
 
-	generated_at = utc_now()
 	write_json(out_dir / "index.json", {"skills": index_entries})
 	write_json(out_dir / "skills.json", {"skills": skill_entries})
 	write_json(
@@ -311,11 +351,18 @@ def build_distribution(skills_dir: Path, out_dir: Path, uri_prefix: str) -> None
 			"specVersion": "1.0",
 			"host": {
 				"displayName": "Hugging Face Skills",
-				"identifier": f"https://github.com/{SOURCE_REPO}",
+				"identifier": HOST_DID,
 				"documentationUrl": f"https://github.com/{SOURCE_REPO}",
 				"logoUrl": "https://huggingface.co/favicon.ico",
 			},
 			"entries": catalog_entries,
+		},
+	)
+	write_json(
+		out_dir / "ard.json",
+		{
+			"@context": ARD_CONTEXT_URL,
+			"entries": ard_entries,
 		},
 	)
 	write_json(
@@ -330,6 +377,7 @@ def build_distribution(skills_dir: Path, out_dir: Path, uri_prefix: str) -> None
 				"skills_index": "index.json",
 				"skills_catalog": "skills.json",
 				"ai_catalog": "ai-catalog.json",
+				"ard": "ard.json",
 			},
 		},
 	)
@@ -345,12 +393,22 @@ def parse_args() -> argparse.Namespace:
 	parser.add_argument("--skills-dir", type=Path, default=Path("skills"), help="directory containing skill subdirectories")
 	parser.add_argument("--out-dir", type=Path, required=True, help="distribution output directory")
 	parser.add_argument("--uri-prefix", default="skill://", help="URI prefix used in generated indexes")
+	parser.add_argument(
+		"--catalog-base-url",
+		default=None,
+		help="HTTPS base URL used for ai-catalog.json and ard.json entries (defaults to --uri-prefix if http(s), else HF bucket URL)",
+	)
 	return parser.parse_args()
 
 
 def main() -> None:
 	args = parse_args()
-	build_distribution(args.skills_dir.resolve(), args.out_dir.resolve(), args.uri_prefix)
+	build_distribution(
+		args.skills_dir.resolve(),
+		args.out_dir.resolve(),
+		args.uri_prefix,
+		catalog_base_url=args.catalog_base_url,
+	)
 
 
 if __name__ == "__main__":

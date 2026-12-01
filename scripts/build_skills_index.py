@@ -356,11 +356,24 @@ def build_documents(repo_root: Path, marketplace: dict[str, Any], updated_at: st
     return documents
 
 
-def build_catalog(
+def build_representative_queries(skill: str, description: str) -> list[str]:
+    human_name = skill.replace("-", " ")
+    first_sentence = description.split(". ")[0].strip().rstrip(".")
+    queries = [f"Use the {skill} skill"]
+    if first_sentence and len(first_sentence) <= 140:
+        queries.append(first_sentence)
+    else:
+        queries.append(f"Help with {human_name}")
+    return queries
+
+
+def build_catalog_entries(
     documents: list[dict[str, Any]],
     marketplace: dict[str, Any],
     updated_at: str,
-) -> dict[str, Any]:
+    *,
+    include_representative_queries: bool = False,
+) -> list[dict[str, Any]]:
     entries: list[dict[str, Any]] = []
     seen: set[str] = set()
     version = marketplace_version(marketplace)
@@ -371,34 +384,60 @@ def build_catalog(
             continue
         seen.add(skill)
         description = descriptions.get(skill, doc["skill_description"])
-        entry = {
-            "identifier": github_skill_url(skill),
+        entry: dict[str, Any] = {
+            "identifier": f"urn:air:huggingface.co:skills/{skill}:skill",
             "displayName": doc["skill_name"],
-            "mediaType": "application/ai-skill",
-            "url": doc["url"],
+            "type": "application/agent-skills+md",
+            "url": doc["raw_url"],
             "description": description,
             "tags": ["huggingface", "skill"],
+            "capabilities": [skill],
             "updatedAt": updated_at,
             "metadata": {
                 "source": SOURCE_REPO,
                 "path": doc["path"],
-                "rawUrl": doc["raw_url"],
+                "htmlUrl": doc["url"],
             },
         }
         if version:
             entry["version"] = version
             entry["tags"].append(f"version:{version}")
+        if include_representative_queries:
+            entry["representativeQueries"] = build_representative_queries(skill, description)
         entries.append(entry)
+    return entries
 
+
+def build_catalog(
+    documents: list[dict[str, Any]],
+    marketplace: dict[str, Any],
+    updated_at: str,
+) -> dict[str, Any]:
     return {
         "specVersion": "1.0",
         "host": {
             "displayName": "Hugging Face Skills",
-            "identifier": f"https://github.com/{SOURCE_REPO}",
+            "identifier": "did:web:huggingface.co",
             "documentationUrl": "https://github.com/huggingface/skills",
             "logoUrl": "https://huggingface.co/favicon.ico",
         },
-        "entries": entries,
+        "entries": build_catalog_entries(documents, marketplace, updated_at),
+    }
+
+
+def build_ard(
+    documents: list[dict[str, Any]],
+    marketplace: dict[str, Any],
+    updated_at: str,
+) -> dict[str, Any]:
+    return {
+        "@context": "https://agenticresourcediscovery.org/context/v1",
+        "entries": build_catalog_entries(
+            documents,
+            marketplace,
+            updated_at,
+            include_representative_queries=True,
+        ),
     }
 
 
@@ -428,6 +467,7 @@ def build_artifacts(repo_root: Path, out_dir: Path, branch: str | None) -> None:
 
     write_ndjson(out_dir / "hf-skills.ndjson", documents)
     write_json(out_dir / "ai-catalog.json", build_catalog(documents, marketplace, updated_at))
+    write_json(out_dir / "ard.json", build_ard(documents, marketplace, updated_at))
     write_json(
         out_dir / "manifest.json",
         {
@@ -441,6 +481,7 @@ def build_artifacts(repo_root: Path, out_dir: Path, branch: str | None) -> None:
             "index": DEFAULT_INDEX,
             "artifacts": {
                 "catalog": "ai-catalog.json",
+                "ard": "ard.json",
                 "documents": "hf-skills.ndjson",
             },
         },
