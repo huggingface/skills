@@ -10,6 +10,7 @@ GENERATED_FILES=(
   ".claude-plugin/marketplace-internal.json"
   ".cursor-plugin/plugin.json"
   ".mcp.json"
+  "opencode.json"
 )
 
 file_sig() {
@@ -24,6 +25,7 @@ file_sig() {
 run_generate() {
   uv run scripts/generate_agents.py
   uv run scripts/generate_cursor_plugin.py
+  uv run scripts/generate_opencode_config.py
 }
 
 default_base_ref() {
@@ -75,6 +77,9 @@ run_check() {
   uv run scripts/generate_cursor_plugin.py --check
   uv run scripts/plugin_versions.py check
 
+  # Extra explicit check for opencode artifacts
+  uv run scripts/generate_opencode_config.py --check
+
   echo "All generated artifacts are up to date."
 }
 
@@ -100,6 +105,7 @@ This script regenerates:
   - .claude-plugin/marketplace-internal.json
   - .cursor-plugin/plugin.json
   - .mcp.json
+  - opencode.json
 
 Versioned manifests are validated with scripts/plugin_versions.py.
 EOF
