@@ -4,6 +4,9 @@ Alerts let you flag important training events directly from code. They are the p
 
 Alerts are printed to the terminal, stored in the database, displayed in the dashboard, and optionally sent to webhooks (Slack/Discord).
 
+<img width="2972" height="1694" alt="image" src="https://github.com/user-attachments/assets/02d938f8-51a9-4706-85c4-d95b7645bcf4" />
+
+
 ## Core API
 
 ### trackio.alert()
@@ -74,16 +77,20 @@ trackio list alerts --project my-project --json --since "2025-06-01T12:00:00"
   "since": "2025-06-01T12:00:00",
   "alerts": [
     {
+      "timestamp": "2025-06-01T12:05:30.418203+00:00",
       "run": "run-name",
       "title": "Loss divergence",
       "text": "Loss 5.2 still high after 200 steps",
       "level": "warn",
-      "step": 200,
-      "timestamp": "2025-06-01T12:05:30"
+      "step": 200
     }
   ]
 }
 ```
+
+Alerts are returned newest first. Timestamps are UTC, and `--since` keeps only alerts strictly after the given time, so pass the newest `timestamp` you have already seen to get only new ones. `trackio get alerts` takes the same flags.
+
+On a remote Space, add `--space <space_id>`. Over Trackio's MCP server, the `get_alerts` tool takes `project`, `run`, `level`, and `since` (see [retrieving_metrics.md](retrieving_metrics.md#mcp-server)).
 
 ## Autonomous Agent Workflow
 
@@ -129,7 +136,7 @@ trackio.finish()
 
 ### 2. Monitor Alerts
 
-Alerts are automatically printed to the terminal when fired. If the agent is watching the training script's output (e.g. running in the foreground or tailing logs), it will see alerts immediately — no polling needed.
+Alerts are automatically printed to the terminal when fired, as `[TRACKIO ERROR] Loss divergence: Loss 5.2012 still above 5.0 ... (step 200)`. If the agent is watching the training script's output (e.g. running in the foreground or tailing logs), it will see alerts immediately — no polling needed (`grep -F '[TRACKIO'` finds them in a log).
 
 For background or detached runs, poll for alerts via CLI:
 
@@ -146,7 +153,7 @@ When an alert fires, use `trackio get snapshot` to see all metrics at that point
 # Alert fired at step 200 — get all metrics in a ±5 step window
 trackio get snapshot --project hyperparam-sweep --run run-1 --around 200 --window 5 --json
 
-# Or inspect a single metric around the alert's timestamp
+# Or inspect a single metric around the alert's step
 trackio get metric --project hyperparam-sweep --run run-1 --metric loss --around 200 --window 10 --json
 ```
 
@@ -164,7 +171,7 @@ Based on alerts:
 trackio get run --project hyperparam-sweep --run run-1 --json
 trackio get metric --project hyperparam-sweep --run run-1 --metric loss --json
 
-# Launch new run with adjusted config
+# Launch new run with adjusted config (via `trackio logbook run -- ...` if a logbook exists)
 python train.py --lr 5e-5
 ```
 
