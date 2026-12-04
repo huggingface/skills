@@ -124,6 +124,38 @@ class BuildSkillDistributionTest(unittest.TestCase):
 
 			manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
 			self.assertEqual(manifest["artifacts"]["skills_catalog"], "skills.json")
+			self.assertEqual(manifest["artifacts"]["ai_catalog"], "ai-catalog.json")
+			self.assertEqual(manifest["artifacts"]["ard"], "ard.json")
+
+			ai_catalog = json.loads((out_dir / "ai-catalog.json").read_text(encoding="utf-8"))
+			self.assertEqual(ai_catalog["specVersion"], "1.0")
+			self.assertEqual(ai_catalog["host"]["identifier"], "did:web:huggingface.co")
+			catalog_entries = {entry["displayName"]: entry for entry in ai_catalog["entries"]}
+			self.assertEqual(set(catalog_entries), {"multi", "single"})
+			self.assertEqual(catalog_entries["single"]["identifier"], "urn:air:huggingface.co:skills/single:skill")
+			self.assertEqual(catalog_entries["single"]["type"], "application/agent-skills+md")
+			self.assertEqual(
+				catalog_entries["single"]["url"],
+				f"{builder.DEFAULT_CATALOG_BASE_URL}/single/SKILL.md",
+			)
+			self.assertRegex(catalog_entries["single"]["digest"], DIGEST_RE)
+			self.assertEqual(catalog_entries["single"]["capabilities"], ["single"])
+
+			self.assertEqual(catalog_entries["multi"]["identifier"], "urn:air:huggingface.co:skills/multi:skill")
+			self.assertEqual(catalog_entries["multi"]["type"], "application/agent-skills+gzip")
+			self.assertEqual(
+				catalog_entries["multi"]["url"],
+				f"{builder.DEFAULT_CATALOG_BASE_URL}/multi.tar.gz",
+			)
+			self.assertRegex(catalog_entries["multi"]["digest"], DIGEST_RE)
+
+			ard = json.loads((out_dir / "ard.json").read_text(encoding="utf-8"))
+			self.assertEqual(ard["@context"], builder.ARD_CONTEXT_URL)
+			ard_entries = {entry["displayName"]: entry for entry in ard["entries"]}
+			self.assertEqual(set(ard_entries), {"multi", "single"})
+			for skill_name in ("single", "multi"):
+				self.assertGreaterEqual(len(ard_entries[skill_name]["representativeQueries"]), 2)
+				self.assertLessEqual(len(ard_entries[skill_name]["representativeQueries"]), 5)
 
 	def test_hash_and_size_across_chunk_boundaries(self) -> None:
 		with tempfile.TemporaryDirectory() as temp_dir:
