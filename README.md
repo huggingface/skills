@@ -1,5 +1,7 @@
 # Hugging Face Skills
 
+[ **English** | [中文](README.zh.md) ]
+
 Hugging Face Skills are definitions for AI/ML tasks like dataset creation, model training, and evaluation. The client plugin marketplaces expose the `hf-cli` skill as the bootstrap path for core Hub operations; additional workflow skills can be installed on demand with `hf skills add <skill-name>` or discovered by skill-aware clients over CLI/MCP integrations.
 
 The skills in this repository follow the standardized [Agent Skills](https://agentskills.io/home) format.
