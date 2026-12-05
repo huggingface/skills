@@ -304,14 +304,21 @@ def main():
     model_id = model_args.model_name_or_path.lower()
     is_sam2 = "sam2" in model_id
 
+    common_pretrained_args = {
+        "cache_dir": model_args.cache_dir,
+        "revision": model_args.model_revision,
+        "token": model_args.token,
+        "trust_remote_code": model_args.trust_remote_code,
+    }
+
     if is_sam2:
         from transformers import Sam2Processor, Sam2Model
-        processor = Sam2Processor.from_pretrained(model_args.model_name_or_path)
-        model = Sam2Model.from_pretrained(model_args.model_name_or_path)
+        processor = Sam2Processor.from_pretrained(model_args.model_name_or_path, **common_pretrained_args)
+        model = Sam2Model.from_pretrained(model_args.model_name_or_path, **common_pretrained_args)
     else:
         from transformers import SamProcessor, SamModel
-        processor = SamProcessor.from_pretrained(model_args.model_name_or_path)
-        model = SamModel.from_pretrained(model_args.model_name_or_path)
+        processor = SamProcessor.from_pretrained(model_args.model_name_or_path, **common_pretrained_args)
+        model = SamModel.from_pretrained(model_args.model_name_or_path, **common_pretrained_args)
 
     if model_args.freeze_vision_encoder:
         for name, param in model.named_parameters():
