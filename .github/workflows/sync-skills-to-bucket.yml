@@ -10,6 +10,9 @@ on:
       - "scripts/build_skills_index.py"
       - "scripts/build_skill_distribution.py"
       - "scripts/test_build_skill_distribution.py"
+      - "mcp-skills/**"
+      - "scripts/build_mcp_distribution.py"
+      - "scripts/test_build_mcp_distribution.py"
       - ".github/workflows/sync-skills-to-bucket.yml"
 
 concurrency:
@@ -45,6 +48,14 @@ jobs:
             --out-dir out/skills-distribution/latest \
             --uri-prefix skill://
 
+      - name: Build MCP skills distribution artifact
+        run: |
+          uv run scripts/test_build_mcp_distribution.py
+          uv run scripts/build_mcp_distribution.py \
+            --manifest mcp-skills/manifest.yaml \
+            --out-dir out/mcp-distribution/latest \
+            --uri-prefix skill://
+
       - name: Sync skills to bucket
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -53,3 +64,4 @@ jobs:
           uvx hf buckets cp ./.claude-plugin/marketplace-internal.json hf://buckets/huggingface/skills/marketplace.json
           uvx hf buckets sync ./out/skills-index/latest hf://buckets/huggingface/skills/index/latest --delete
           uvx hf buckets sync ./out/skills-distribution/latest hf://buckets/huggingface/skills/distribution/latest --delete
+          uvx hf buckets sync ./out/mcp-distribution/latest hf://buckets/huggingface/skills/mcp/latest --delete
