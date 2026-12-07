@@ -1,0 +1,63 @@
+# Curated Skills-over-MCP (SEP-2640) catalog served by hf-mcp-server.
+#
+# Built by scripts/build_mcp_distribution.py into out/mcp-distribution/latest and
+# synced to hf://buckets/huggingface/skills/mcp/latest. See mcp-skills/README.md.
+#
+# skill_path prefix must match mcp.profiles:
+#   legacy/<name> -> [legacy]   ptc/<name> -> [ptc]   shared/<name> -> [legacy, ptc]
+schema_version: 1
+skills:
+  # --- Spaces as shareable artifacts -------------------------------------------
+  - skill_path: legacy/hf-space-artifact
+    source: mcp-skills/legacy/hf-space-artifact
+    include:
+      - from: mcp-skills/_common/spaces/references/readme-frontmatter.md
+        to: references/readme-frontmatter.md
+      - from: mcp-skills/_common/spaces/references/zerogpu.md
+        to: references/zerogpu.md
+    mcp:
+      profiles: [legacy]
+      requiresCapabilities: [canCreateRepos, canWriteFiles]
+      requiresTools: [create_repo, hf_fs_write]
+
+  - skill_path: ptc/hf-space-artifact
+    source: mcp-skills/ptc/hf-space-artifact
+    include:
+      - from: mcp-skills/_common/spaces/references/readme-frontmatter.md
+        to: references/readme-frontmatter.md
+      - from: mcp-skills/_common/spaces/references/zerogpu.md
+        to: references/zerogpu.md
+    mcp:
+      profiles: [ptc]
+      requiresCapabilities: [canCreateRepos, canWriteFiles]
+      requiresTools: [hf_repo_create, hf_repo_write_files]
+
+  # --- Hugging Face Jobs --------------------------------------------------------
+  - skill_path: legacy/hf-jobs
+    source: mcp-skills/legacy/hf-jobs
+    mcp:
+      profiles: [legacy]
+      requiresCapabilities: [canManageJobsAndSandboxes]
+      requiresTools: [hf_jobs]
+
+  - skill_path: ptc/hf-jobs
+    source: mcp-skills/ptc/hf-jobs
+    mcp:
+      profiles: [ptc]
+      requiresCapabilities: [canManageJobsAndSandboxes]
+      requiresTools: [hf_job_run, hf_job_logs]
+
+  # --- Sandboxes ----------------------------------------------------------------
+  - skill_path: legacy/hf-sandbox
+    source: mcp-skills/legacy/hf-sandbox
+    mcp:
+      profiles: [legacy]
+      requiresCapabilities: [canManageJobsAndSandboxes]
+      requiresTools: [hf_sandbox, hf_sandbox_exec, hf_sandbox_fs]
+
+  - skill_path: ptc/hf-sandbox
+    source: mcp-skills/ptc/hf-sandbox
+    mcp:
+      profiles: [ptc]
+      requiresCapabilities: [canManageJobsAndSandboxes]
+      requiresTools: [hf_sandbox_create, hf_sandbox_exec, hf_sandbox_fs_read, hf_sandbox_fs_write, hf_sandbox_terminate]
