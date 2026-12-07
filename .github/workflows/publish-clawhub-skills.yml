@@ -44,9 +44,6 @@ jobs:
           - skill_id: transformers-js
             display_name: Transformers.js
             clawscan_note: Helps build JavaScript and TypeScript applications with Transformers.js. It may download model assets from the Hugging Face Hub and install Node.js dependencies when requested.
-          - skill_id: huggingface-lora-space-builder
-            display_name: Hugging Face LoRA Space Builder
-            clawscan_note: Builds and publishes Gradio Spaces for LoRA models. It may create or update Space repositories, edit app files, install Python dependencies, and use authenticated Hugging Face CLI or API calls.
     uses: ./.github/workflows/publish-single-clawhub-skill.yml
     with:
       skill_id: ${{ matrix.skill_id }}
