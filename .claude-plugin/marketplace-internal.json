@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Full Hugging Face Skills manifest for hf skills, MCP, and discovery. Client plugin marketplaces use curated manifests.",
-    "version": "1.0.42"
+    "version": "1.0.43"
   },
   "plugins": [
     {
@@ -67,12 +67,6 @@
       "source": "./skills/huggingface-gradio",
       "skills": "./",
       "description": "Build Gradio web UIs and demos in Python."
-    },
-    {
-      "name": "huggingface-lora-space-builder",
-      "source": "./skills/huggingface-lora-space-builder",
-      "skills": "./",
-      "description": "Build and publish a Gradio demo on Hugging Face Spaces for a user-provided LoRA."
     },
     {
       "name": "huggingface-papers",
