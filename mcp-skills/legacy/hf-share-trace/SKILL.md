@@ -5,7 +5,7 @@ description: "Share or publish agent session traces to Hugging Face Hub (nativel
 
 # Share an Agent Session Trace on Hugging Face
 
-MCP is already authenticated (`hf_whoami`); never ask for tokens or suggest `hf auth login`.
+Check authentication with `hf_whoami` first. If signed out, or if `create_repo` / `hf_fs_write` are unavailable, tell the user to create a free account at https://hf.co/join (if needed) and reconnect with Hugging Face sign-in (`?login`) granting repository write/contribute permissions (`contribute-repos` / `write-repos` scopes, or a write PAT)—never ask them to paste tokens or suggest `hf auth login`.
 
 - **Privacy & destination**: Traces contain prompts, tool I/O, local paths, private code, and secrets. **Default to `visibility: "private"`** unless the user explicitly requests `"public"` after redacting sensitive values. Prefer a **Storage Bucket** (`hf://buckets/OWNER/BUCKET/PATH`, free on all accounts, no git commit history) for individual or rolling traces; use a **Dataset** (`hf://datasets/OWNER/REPO/PATH`, auto-tagged `format:agent-traces` in Data Studio) for curated benchmarks.
 

@@ -12,27 +12,19 @@ skills:
     source: mcp-skills/legacy/hf-space-static
     mcp:
       profiles: [legacy]
-      requiresCapabilities: [canCreateRepos, canWriteFiles]
-      requiresTools: [create_repo, hf_fs_write]
 
   - skill_path: ptc/hf-space-static
     source: mcp-skills/ptc/hf-space-static
     mcp:
       profiles: [ptc]
-      requiresCapabilities: [canCreateRepos, canWriteFiles]
-      requiresTools: [hf_repo_create, hf_repo_write_files]
 
   # --- Agent session traces on Hub ----------------------------------------------
   - skill_path: legacy/hf-share-trace
     source: mcp-skills/legacy/hf-share-trace
     mcp:
       profiles: [legacy]
-      requiresCapabilities: [canCreateRepos, canWriteFiles]
-      requiresTools: [create_repo, hf_fs_write]
 
   - skill_path: ptc/hf-share-trace
     source: mcp-skills/ptc/hf-share-trace
     mcp:
       profiles: [ptc]
-      requiresCapabilities: [canCreateRepos, canWriteFiles]
-      requiresTools: [hf_repo_create, hf_repo_write_files]
