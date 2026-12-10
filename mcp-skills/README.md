@@ -14,10 +14,12 @@ shell, and all compute runs remotely through MCP tools.
 ```
 mcp-skills/
   manifest.yaml          # single source of truth: what is served and to whom
-  _common/               # shared files composed into skills via `include`
-  legacy/<name>/         # skills for the default (legacy) tool profile
-  ptc/<name>/            # skills for the PTC (programmatic tool calling) profile
-  shared/<name>/         # skills identical for both profiles
+  ROADMAP.md             # checklist of planned skills and capability/billing gates
+  legacy/<name>/         # published skills for the default (legacy) tool profile
+  ptc/<name>/            # published skills for the PTC tool profile
+  shared/<name>/         # published skills identical for both profiles
+  _common/               # optional shared files composed into skills via `include`
+  review/                # draft/staged skills held back from manifest.yaml
 ```
 
 ## Manifest
@@ -25,11 +27,8 @@ mcp-skills/
 ```yaml
 schema_version: 1
 skills:
-  - skill_path: legacy/hf-space-artifact      # -> skill://legacy/hf-space-artifact/SKILL.md
-    source: mcp-skills/legacy/hf-space-artifact
-    include:                                  # optional: file or directory, repo-relative
-      - from: mcp-skills/_common/spaces/references/zerogpu.md
-        to: references/zerogpu.md             # relative to the published skill root
+  - skill_path: legacy/hf-space-static        # -> skill://legacy/hf-space-static/SKILL.md
+    source: mcp-skills/legacy/hf-space-static
     mcp:
       profiles: [legacy]                      # legacy, ptc, or both
       requiresCapabilities: [canCreateRepos, canWriteFiles]
@@ -48,8 +47,10 @@ skills:
   `mcp` block is the filtering contract for hf-mcp-server: a skill should be
   listed only when the caller's profile, capabilities and enabled tools
   satisfy it.
-- `include` targets may not overwrite `SKILL.md` or collide with other files;
-  symlinks and paths outside the repository are rejected.
+- Optional `include` entries (`from` -> `to`) compose shared files from
+  `mcp-skills/_common/` into a skill root; targets may not overwrite `SKILL.md`
+  or collide with other files, and symlinks or paths outside the repository are
+  rejected.
 
 ## Authoring rules
 
@@ -58,12 +59,13 @@ skills:
   double-quoted single-line strings only; block scalars and multi-line values
   are rejected so the published JSON matches what the server's YAML 1.2 parser
   reads.
+- Keep activation descriptions terse and focused so skills do not fire by
+  mistake, and keep `SKILL.md` condensed.
 - Never ask the user for a token or tell them to run `hf auth login`; use
   `hf_whoami` for identity and plan.
 - Do not assume a local shell, filesystem, `uv` or `git` on the MCP host.
 - Every tool name and argument must match the current tool schemas in
   hf-mcp-server (`packages/mcp/src`, `packages/mcp/src/ptc/tools`).
-- Keep `SKILL.md` short; move depth into `references/` files.
 
 ## Build and test
 
