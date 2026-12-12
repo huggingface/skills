@@ -25,6 +25,7 @@ on:
       - "gemini-extension.json"
       - ".cursor-plugin/plugin.json"
       - ".mcp.json"
+      - "opencode.json"
 
 permissions: {}
 
