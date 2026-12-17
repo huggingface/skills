@@ -13,10 +13,7 @@ Uses Datasets Server API for instant results - no dataset download needed!
 ULTRA-EFFICIENT: Uses HF Datasets Server API - completes in <2 seconds.
 
 Usage with HF Jobs:
-    hf_jobs("uv", {
-        "script": "path/to/dataset_inspector.py",
-        "script_args": ["--dataset", "your/dataset", "--split", "train"]
-    })
+    hf jobs uv run -- scripts/dataset_inspector.py --dataset your/dataset --split train
 """
 
 import argparse

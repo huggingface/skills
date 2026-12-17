@@ -13,6 +13,7 @@ Usage:
 """
 
 import argparse
+import math
 
 HARDWARE_COSTS = {
     "t4-small": 0.40,
@@ -161,11 +162,13 @@ def main():
         model_params, dataset_size, args.epochs, args.image_size, args.batch_size, args.hardware
     )
     estimated_cost = estimated_hours * HARDWARE_COSTS[args.hardware]
-    recommended_timeout = estimated_hours * 1.3  # 30% buffer
+    timeout_mins = max(1, math.ceil(estimated_hours * 1.3 * 60))  # 30% buffer, rounded up to whole minutes
+    timeout_str = f"{timeout_mins // 60}h" if timeout_mins % 60 == 0 else f"{timeout_mins}m"
+    timeout_secs = timeout_mins * 60
 
     print(f"Estimated training time: {estimated_hours:.1f} hours")
     print(f"Estimated cost: ${estimated_cost:.2f}")
-    print(f"Recommended timeout: {recommended_timeout:.1f}h (with 30% buffer)")
+    print(f"Recommended timeout: {timeout_str} (with 30% buffer)")
     print()
 
     if estimated_hours > 6:
@@ -182,29 +185,20 @@ def main():
         print("   - Upgrade to l4x1 or a10g-small")
         print()
 
-    timeout_str = f"{recommended_timeout:.0f}h"
-    timeout_secs = int(recommended_timeout * 3600)
-    print(f"Example job configuration (MCP tool):")
+    print("Example job configuration (MCP tool — pass script content or HTTPS URL, not a local path):")
     print(f"""
 hf_jobs("uv", {{
-    "script": "scripts/object_detection_training.py",
-    "script_args": [
-        "--model_name_or_path", "{args.model}",
-        "--dataset_name", "{args.dataset or 'your-dataset'}",
-        "--image_square_size", "{args.image_size}",
-        "--num_train_epochs", "{args.epochs}",
-        "--per_device_train_batch_size", "{args.batch_size}",
-        "--push_to_hub", "--do_train", "--do_eval"
-    ],
+    "script": "<HTTPS URL or inline content of your training script>",
+    "script_args": [...],  # see SKILL.md for task-specific flags (e.g. object detection, classification, SAM)
     "flavor": "{args.hardware}",
     "timeout": "{timeout_str}",
     "secrets": {{"HF_TOKEN": "$HF_TOKEN"}}
 }})
 """)
-    print(f"Example job configuration (Python API):")
+    print("Example job configuration (Python API):")
     print(f"""
 api.run_uv_job(
-    script="scripts/object_detection_training.py",
+    script="scripts/object_detection_training.py",  # or classification / SAM script
     script_args=[...],
     flavor="{args.hardware}",
     timeout={timeout_secs},
