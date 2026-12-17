@@ -37,7 +37,7 @@ uv run scripts/estimate_cost.py --help
 Before starting any training job, verify:
 
 ### Account & Authentication
-- Hugging Face Account with [Pro](https://hf.co/pro), [Team](https://hf.co/enterprise), or [Enterprise](https://hf.co/enterprise) plan (Jobs require paid plan)
+- Hugging Face account with a positive credit balance (included monthly compute credits from [PRO](https://hf.co/pro), [Team](https://hf.co/enterprise), or [Enterprise](https://hf.co/enterprise) count)
 - Authenticated login: Check with `hf_whoami()` (tool) or `hf auth whoami` (terminal)
 - Token has **write** permissions
 - **MUST pass token in job secrets** — see directive #3 below for syntax (MCP tool vs Python API)
@@ -80,12 +80,11 @@ Before starting any training job, verify:
 
 ### Running the Inspector
 
-**Option 1: Via HF Jobs (recommended — avoids local SSL/dependency issues):**
-```python
-hf_jobs("uv", {
-    "script": "path/to/dataset_inspector.py",
-    "script_args": ["--dataset", "username/dataset-name", "--split", "train"]
-})
+From the skill directory:
+
+**Option 1: Via HF Jobs CLI (recommended — avoids local SSL/dependency issues):**
+```bash
+hf jobs uv run -- scripts/dataset_inspector.py --dataset username/dataset-name --split train
 ```
 
 **Option 2: Locally:**
@@ -93,7 +92,7 @@ hf_jobs("uv", {
 uv run scripts/dataset_inspector.py --dataset username/dataset-name --split train
 ```
 
-**Option 3: Via `HfApi().run_uv_job()` (if hf_jobs MCP unavailable):**
+**Option 3: Via `HfApi().run_uv_job()`:**
 ```python
 from huggingface_hub import HfApi
 api = HfApi()
