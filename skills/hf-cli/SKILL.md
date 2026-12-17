@@ -4,7 +4,7 @@ description: "Requires a terminal. Hugging Face Hub CLI (`hf`): download, upload
 compatibility: Requires a terminal where the `hf` CLI can be installed and run.
 ---
 
-Generated with `huggingface_hub v2.7.0`. `hf` replaces the deprecated `huggingface-cli`. Install: `curl -LsSf https://hf.co/cli/install.sh | bash -s`.
+Generated with `huggingface_hub v2.8.0`. `hf` replaces the deprecated `huggingface-cli`. Install: `curl -LsSf https://hf.co/cli/install.sh | bash -s`.
 
 ## Commands
 
