@@ -10,6 +10,9 @@ on:
       - "scripts/generate_cursor_plugin.py"
       - "scripts/build_skill_distribution.py"
       - "scripts/test_build_skill_distribution.py"
+      - "scripts/build_mcp_distribution.py"
+      - "scripts/test_build_mcp_distribution.py"
+      - "mcp-skills/**"
       - "scripts/plugin_versions.py"
       - "scripts/publish.sh"
       - "skills/**"
@@ -62,4 +65,14 @@ jobs:
           uv run scripts/build_skill_distribution.py \
             --skills-dir skills \
             --out-dir out/skills-distribution/latest \
+            --uri-prefix skill://
+
+      - name: Test MCP SEP-2640 skills distribution
+        run: uv run scripts/test_build_mcp_distribution.py
+
+      - name: Ensure MCP skills distribution artifact builds
+        run: |
+          uv run scripts/build_mcp_distribution.py \
+            --manifest mcp-skills/manifest.yaml \
+            --out-dir out/mcp-distribution/latest \
             --uri-prefix skill://

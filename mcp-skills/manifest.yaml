@@ -1,0 +1,30 @@
+# Curated Skills-over-MCP (SEP-2640) catalog served by hf-mcp-server.
+#
+# Built by scripts/build_mcp_distribution.py into out/mcp-distribution/latest and
+# synced to hf://buckets/huggingface/skills/mcp/latest. See mcp-skills/README.md.
+#
+# skill_path prefix must match mcp.profiles:
+#   legacy/<name> -> [legacy]   ptc/<name> -> [ptc]   shared/<name> -> [legacy, ptc]
+schema_version: 1
+skills:
+  # --- Static websites & browser artifacts on Spaces ----------------------------
+  - skill_path: legacy/hf-space-static
+    source: mcp-skills/legacy/hf-space-static
+    mcp:
+      profiles: [legacy]
+
+  - skill_path: ptc/hf-space-static
+    source: mcp-skills/ptc/hf-space-static
+    mcp:
+      profiles: [ptc]
+
+  # --- Agent session traces on Hub ----------------------------------------------
+  - skill_path: legacy/hf-share-trace
+    source: mcp-skills/legacy/hf-share-trace
+    mcp:
+      profiles: [legacy]
+
+  - skill_path: ptc/hf-share-trace
+    source: mcp-skills/ptc/hf-share-trace
+    mcp:
+      profiles: [ptc]
