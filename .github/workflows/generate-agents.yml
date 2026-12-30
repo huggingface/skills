@@ -10,6 +10,7 @@ on:
       - "scripts/generate_cursor_plugin.py"
       - "scripts/build_skill_distribution.py"
       - "scripts/test_build_skill_distribution.py"
+      - "scripts/test_sagemaker_teardown.py"
       - "scripts/build_mcp_distribution.py"
       - "scripts/test_build_mcp_distribution.py"
       - "mcp-skills/**"
@@ -59,6 +60,9 @@ jobs:
 
       - name: Test SEP-2640 skills catalog generation
         run: uv run scripts/test_build_skill_distribution.py
+
+      - name: Test SageMaker teardown alarm selection
+        run: uv run scripts/test_sagemaker_teardown.py
 
       - name: Ensure skills distribution artifact builds
         run: |
